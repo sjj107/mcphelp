@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 定义日志文件的存储地址 -->
+    <property name="LOG_PATH" value="logs"/>
+    <property name="FN_LOG_PATH" value="${LOG_PATH}/fn"/>
+    <!-- 定义统一的日志格式 -->
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50}:%L - %msg%n"/>
+
+    <!-- 控制台输出 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <!-- 格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度 %logger：日志来源类 %L：行号 %msg：日志消息，%n是换行符 -->
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 滚动文件输出 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 日志文件的路径和文件名 -->
+        <file>${LOG_PATH}/run.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按天回滚，格式为：run-2024-01-01.log -->
+            <fileNamePattern>${LOG_PATH}/run-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- 保留30天的日志 -->
+            <maxHistory>30</maxHistory>
+            <!-- 总大小限制 -->
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <!-- 格式化输出 -->
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 为每个部署任务创建独立的日志文件 -->
+    <appender name="DEPLOY_FILE" class="ch.qos.logback.classic.sift.SiftingAppender">
+        <discriminator>
+            <key>deployId</key>
+            <defaultValue>base</defaultValue>
+        </discriminator>
+        <sift>
+            <appender name="FILE-${deployId}" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>${LOG_PATH}/deploy/${deployId}.log</file>
+                <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+                    <fileNamePattern>${LOG_PATH}/deploy/${deployId}-%d{yyyy-MM-dd}.log</fileNamePattern>
+                    <maxHistory>30</maxHistory>
+                    <totalSizeCap>100MB</totalSizeCap>
+                </rollingPolicy>
+                <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+                    <pattern>${LOG_PATTERN}</pattern>
+                </encoder>
+            </appender>
+        </sift>
+    </appender>
+
+    <!-- 为每个fnId创建独立的日志文件 -->
+    <appender name="FN_LOG_FILE" class="ch.qos.logback.classic.sift.SiftingAppender">
+        <discriminator>
+            <key>fnId</key>
+            <defaultValue>fn</defaultValue>
+        </discriminator>
+        <sift>
+            <appender name="FILE-${fnId}" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>${FN_LOG_PATH}/${fnId}.log</file>
+                <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+                    <fileNamePattern>${FN_LOG_PATH}/${fnId}-%d{yyyy-MM-dd}.log</fileNamePattern>
+                    <maxHistory>30</maxHistory>
+                    <totalSizeCap>100MB</totalSizeCap>
+                </rollingPolicy>
+                <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+                    <pattern>%msg%n</pattern>
+                </encoder>
+            </appender>
+        </sift>
+    </appender>
+
+    <!-- 设置日志级别 -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+    <!-- 部署日志配置：只写 CONSOLE 和按 deployId 分文件，不再混入 fn 日志目录 -->
+    <logger name="com.fh.aip.mcphelper" level="info" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="DEPLOY_FILE"/>
+    </logger>
+
+    <!-- fn日志转发专用（SyslogService.FN_LOG）：只写按 fnId 分文件，避免重复落盘 -->
+    <logger name="fn-syslog" level="info" additivity="false">
+        <appender-ref ref="FN_LOG_FILE"/>
+    </logger>
+
+</configuration>

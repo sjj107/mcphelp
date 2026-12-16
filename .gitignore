@@ -1,0 +1,28 @@
+# Maven 构建产物
+**/target/
+*.class
+
+# Maven Wrapper 下载产物
+.mvn/wrapper/maven-wrapper.jar
+
+# 运行时数据与日志
+logs/
+**/logs/
+*.log
+deploy_data.json
+mcp_data.json
+*.bak
+
+# IDE / 编辑器
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+
+# 操作系统
+.DS_Store
+Thumbs.db
