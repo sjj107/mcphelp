@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.fh.aip.mcpserver</groupId>
+    <artifactId>mcp-server-datetime</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <developers>
+        <developer>
+            <id>mcp</id>
+            <name>admin</name>
+            <organization>fenghuo</organization>
+        </developer>
+    </developers>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.fh.aip</groupId>
+            <artifactId>aip-mcphelper-java</artifactId>
+            <version>0.6.3</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 跳过默认的maven-deploy-plugin，使用自定义的aip-mcphelper-maven-plugin进行部署 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+            <!-- mcp打包插件 -->
+            <plugin>
+                <groupId>com.fh.aip</groupId>
+                <artifactId>aip-mcphelper-maven-plugin</artifactId>
+                <version>0.2.0</version>
+                <executions>
+                    <!-- 打包阶段：只进行打包 -->
+                    <execution>
+                        <id>mcp-package</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>mcp-package</goal>
+                        </goals>
+                    </execution>
+                    <!-- 部署阶段：自动部署到服务器 -->
+                    <execution>
+                        <id>mcp-deploy</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>mcp-deploy</goal>
+                        </goals>
+                        <configuration>
+                            <!-- 部署服务URL，必须配置 -->
+                            <deployUrl>http://172.17.54.64:1080</deployUrl>
+                            <!-- 可选的部署配置JSON -->
+                            <!-- <deployConfig>{"key":"value"}</deployConfig> -->
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
