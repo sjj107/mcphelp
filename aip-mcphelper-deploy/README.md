@@ -17,6 +17,8 @@
 
 它不负责业务工具的实现；业务工具由 `aip-mcphelper-java` 框架承载，二者通过部署包、Fn 触发器和 MCP JSON-RPC 协作。
 
+部署 ZIP 既可以在管理界面手工上传，也可以由 `aip-mcphelper-maven-plugin` 的 `mcp-deploy` goal 直接提交到本服务的 `/mcp/deploy/commit`；示例业务工程见 `mcp-server-datatime`。
+
 ## 2. 技术栈与产物
 
 | 项目 | 说明 |
@@ -305,7 +307,9 @@ POST /mcp/fn/recover-from-fn
 4. Fn 拉起容器后，本工程通过 `deployUrl` 以 MCP JSON-RPC 访问它。
 5. 容器运行日志经 Syslog 回流。
 
-工作区内没有 ZIP/metadata 样例文件，部署包细节以代码路径为准。
+部署 ZIP 可由 `aip-mcphelper-maven-plugin` 的 `mcp-package` 自动生成（内置 Dockerfile 与 assembly 描述），并由 `mcp-deploy` 直接提交到本工程；本工程与插件之间同样没有编译依赖，只有 `/mcp/deploy/commit` + `/mcp/deploy/info/{id}` 的 HTTP 契约。可参考示例工程 `mcp-server-datatime` 的 pom 配置与产物结构。
+
+工作区内 `mcp-server-datatime` 是业务工程源码样例，部署包本身由插件在 `package` 阶段生成，细节以代码路径为准。
 
 ## 8. 数据模型与持久化
 
@@ -351,3 +355,5 @@ POST /mcp/fn/recover-from-fn
 
 - [项目总览](../README.md)
 - [aip-mcphelper-java 子工程文档](../aip-mcphelper-java/README.md)
+- [aip-mcphelper-maven-plugin 子工程文档](../aip-mcphelper-maven-plugin/README.md)
+- [mcp-server-datatime 示例工程文档](../mcp-server-datatime/README.md)

@@ -142,6 +142,8 @@ src/main/java/com/fh/aip/mcphelper/
 
 证据：`ServerRegistry.java:56-115`、`102-146`、`235-369`。
 
+`META-INF/mcp-servers` 通常由 `aip-mcphelper-maven-plugin` 的 `mcp-package` goal 在打包时扫描 `@McpServer` 自动生成（每行一个全限定类名）；业务工程若不接插件，也可手工提供该文件，或依赖 SDK 的全 classpath 扫描兜底。
+
 ## 5. 推荐代码阅读顺序
 
 1. `pom.xml` + `version.properties`：依赖与产物形态。
@@ -286,4 +288,6 @@ FastHttpServlet.doGet/doPost/doPut/doDelete
 ## 8. 相关文档
 
 - [项目总览](../README.md)
+- [aip-mcphelper-maven-plugin 子工程文档](../aip-mcphelper-maven-plugin/README.md)
 - [aip-mcphelper-deploy 子工程文档](../aip-mcphelper-deploy/README.md)
+- [mcp-server-datatime 示例工程文档](../mcp-server-datatime/README.md)

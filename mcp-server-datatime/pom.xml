@@ -42,7 +42,7 @@
             <plugin>
                 <groupId>com.fh.aip</groupId>
                 <artifactId>aip-mcphelper-maven-plugin</artifactId>
-                <version>0.2.0</version>
+                <version>0.2.2</version>
                 <executions>
                     <!-- 打包阶段：只进行打包 -->
                     <execution>

@@ -1,0 +1,82 @@
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.0.0 http://maven.apache.org/xsd/assembly-2.0.0.xsd">
+    <id>dist</id>
+    <formats>
+        <format>zip</format>
+    </formats>
+    <includeBaseDirectory>false</includeBaseDirectory>
+
+    <fileSets>
+        <!-- ========================================== -->
+        <!-- 1. 处理文本文件：转换为 Unix 换行符 (LF) -->
+        <!-- ========================================== -->
+        <fileSet>
+            <directory>src/main/resources</directory>
+            <outputDirectory>conf</outputDirectory>
+            <lineEnding>unix</lineEnding>
+            <!-- 仅包含已知的文本文件后缀名 -->
+            <includes>
+                <include>**/*.properties</include>
+                <include>**/*.xml</include>
+                <include>**/*.yml</include>
+                <include>**/*.yaml</include>
+                <include>**/*.json</include>
+                <include>**/*.md</include>
+                <include>**/*.txt</include>
+                <include>**/*.conf</include>
+                <include>**/*.cfg</include>
+                <include>**/*.ini</include>
+                <include>**/*.sh</include>
+                <include>**/*.bat</include>
+                <include>**/*.sql</include>
+                <include>**/*.csv</include>
+            </includes>
+        </fileSet>
+
+        <!-- ========================================== -->
+        <!-- 2. 处理二进制文件：原样拷贝，不做任何处理  -->
+        <!-- ========================================== -->
+        <fileSet>
+            <directory>src/main/resources</directory>
+            <outputDirectory>conf</outputDirectory>
+            <!-- 排除上面已经处理过的文本文件，剩下的全部原样拷贝 -->
+            <excludes>
+                <exclude>**/*.properties</exclude>
+                <exclude>**/*.xml</exclude>
+                <exclude>**/*.yml</exclude>
+                <exclude>**/*.yaml</exclude>
+                <exclude>**/*.json</exclude>
+                <exclude>**/*.md</exclude>
+                <exclude>**/*.txt</exclude>
+                <exclude>**/*.conf</exclude>
+                <exclude>**/*.cfg</exclude>
+                <exclude>**/*.ini</exclude>
+                <exclude>**/*.sh</exclude>
+                <exclude>**/*.bat</exclude>
+                <exclude>**/*.sql</exclude>
+                <exclude>**/*.csv</exclude>
+            </excludes>
+        </fileSet>
+
+        <fileSet>
+            <directory>${project.build.directory}</directory>
+            <outputDirectory/>
+            <includes>
+                <include>Dockerfile</include>
+                <include>metadata.json</include>
+            </includes>
+            <lineEnding>unix</lineEnding>
+        </fileSet>
+
+        <!-- 添加依赖jar到lib目录 -->
+        <fileSet>
+            <directory>${project.build.directory}/lib</directory>
+            <outputDirectory>lib</outputDirectory>
+            <includes>
+                <include>**/*.jar</include>
+            </includes>
+        </fileSet>
+    </fileSets>
+
+</assembly>
